@@ -66,8 +66,8 @@
     - {key: "clientCert", value: "{{ '{{ splunk.home }}/etc/auth/dsp-fwd-chain.pem' if splunk.dsp.cert == 'auto' else splunk.dsp.cert }}"}
     - {key: "sslVerifyServerCert", value: "{{ splunk.s2s.verify | default('false') }}"}
   when:
-    - splunk.dsp.server is defined and splunk.dsp.server
-    - splunk.dsp.cert is defined and splunk.dsp.cert
+    - splunk.dsp.server is defined and splunk.dsp.server is truthy
+    - splunk.dsp.cert is defined and splunk.dsp.cert is truthy
   register: dsp_group
 
 - name: Enable DSP output
@@ -83,8 +83,8 @@
 - include_tasks: scloud/construct_stream.yml
   when:
     - scloudcli is defined and scloudcli.stat.exists
-    - splunk.dsp.pipeline_name is defined and splunk.dsp.pipeline_name
-    - splunk.dsp.pipeline_spec is defined and splunk.dsp.pipeline_spec
+    - splunk.dsp.pipeline_name is defined and splunk.dsp.pipeline_name is truthy
+    - splunk.dsp.pipeline_spec is defined and splunk.dsp.pipeline_spec is truthy
 
 # Restart only when Splunk is running and when any of the above have changed
 - include_tasks: trigger_restart.yml
