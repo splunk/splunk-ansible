@@ -26,7 +26,7 @@
     mode: 0660
   when:
     - splunk.http_enableSSL_cert is defined
-    - splunk.http_enableSSL_cert
+    - splunk.http_enableSSL_cert is truthy
   become: true
   become_user: "{{ splunk.user }}"
 
@@ -43,7 +43,7 @@
     mode: 0660
   when:
     - splunk.http_enableSSL_privKey is defined
-    - splunk.http_enableSSL_privKey
+    - splunk.http_enableSSL_privKey is truthy
   become: true
   become_user: "{{ splunk.user }}"
 
@@ -60,6 +60,6 @@
     mode: 0660
   when:
     - splunk.http_enableSSL_privKey_password is defined
-    - splunk.http_enableSSL_privKey_password
+    - splunk.http_enableSSL_privKey_password is truthy
   become: true
   become_user: "{{ splunk.user }}"

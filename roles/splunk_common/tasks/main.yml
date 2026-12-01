@@ -42,7 +42,7 @@
 - name: "Install Splunk"
   include_tasks: install_splunk.yml
   when:
-    - splunk_install | bool or (first_run | bool and splunk.build_location and splunk.build_location is match("^(https?|file)://.*"))
+    - splunk_install | bool or (first_run | bool and splunk.build_location is truthy and splunk.build_location is match("^(https?|file)://.*"))
 
 - name: "Upgrade Splunk"
   include_tasks: install_splunk.yml
@@ -67,13 +67,13 @@
 
 - include_tasks: install_java.yml
   when:
-    - java_version is defined and java_version
+    - java_version is defined and java_version is truthy
 
 # This needs to be done before any encrypted passkeys are generated, and before first call to splunk status
 - include_tasks: set_splunk_secret.yml
 
 - include_tasks: set_general_symmkey_password.yml
-  when: "'pass4SymmKey' in splunk and splunk.pass4SymmKey"
+  when: "'pass4SymmKey' in splunk and splunk.pass4SymmKey is truthy"
 
 - name: Configure Noah safely before temporary authentication startup
   include_role:
@@ -87,7 +87,7 @@
 
 - include_tasks: set_launch_conf.yml
   when:
-    - "'launch' in splunk and splunk.launch"
+    - "'launch' in splunk and splunk.launch is truthy"
 
 - include_tasks: pre_splunk_start_commands.yml
   ignore_errors: true
@@ -95,7 +95,7 @@
 - include_tasks: enable_s2s.yml
   when:
     - "('s2s_enable' in splunk) or ('s2s' in splunk and 'enable' in splunk.s2s)"
-    - "('s2s_port' in splunk and splunk.s2s_port) or ('s2s' in splunk and 'port' in splunk.s2s and splunk.s2s.port)"
+    - "('s2s_port' in splunk and splunk.s2s_port is truthy) or ('s2s' in splunk and 'port' in splunk.s2s and splunk.s2s.port is truthy)"
 
 - include_tasks: enable_service.yml
   when:
@@ -110,7 +110,7 @@
 - include_tasks: set_mgmt_port.yml
 
 - include_tasks: set_root_endpoint.yml
-  when: "'root_endpoint' in splunk and splunk.root_endpoint"
+  when: "'root_endpoint' in splunk and splunk.root_endpoint is truthy"
 
 - include_tasks: set_appserver_port.yml
   when:
@@ -133,11 +133,11 @@
   when: ansible_system is match("Linux")
 
 - include_tasks: enable_splunkd_ssl.yml
-  when: "'ssl' in splunk and splunk.ssl"
+  when: "'ssl' in splunk and splunk.ssl is truthy"
 
 - include_tasks: set_splunk_connection_timeout.yml
   when:
-    - "'connection_timeout' in splunk and splunk.connection_timeout"
+    - "'connection_timeout' in splunk and splunk.connection_timeout is truthy"
     - splunk.connection_timeout | int > 0
 
 # Entries for the same file share one ownership receipt, so they must be
@@ -148,7 +148,7 @@
       {{ (splunk_conf_effective | default(splunk.conf))
          | normalize_splunk_conf_entries(splunk.home + '/etc/system/local') }}
   when:
-    - "'conf' in splunk and splunk.conf"
+    - "'conf' in splunk and splunk.conf is truthy"
     - splunk.conf is not mapping
   no_log: "{{ hide_password }}"
 
@@ -156,7 +156,7 @@
   vars:
     conf_entries: "{% set effective_conf = splunk.conf if splunk.conf is mapping else splunk_conf_by_file | default(splunk.conf) %}{% if effective_conf is mapping %}{{ effective_conf | dict2items }}{% else %}{{ effective_conf }}{% endif %}"
     reconcile_config_map_values: true
-  when: "'conf' in splunk and splunk.conf"
+  when: "'conf' in splunk and splunk.conf is truthy"
   no_log: "{{ hide_password }}"
 
 - name: Read the installed release for KV Store settings
@@ -260,8 +260,8 @@
   when:
     - splunk.role == "splunk_indexer"
     - splunk_indexer_cluster | bool
-    - (splunk.multisite_master is defined and splunk.multisite_master) or
-      (splunk.cluster_master_url is defined and splunk.cluster_master_url)
+    - (splunk.multisite_master is defined and splunk.multisite_master is truthy) or
+      (splunk.cluster_master_url is defined and splunk.cluster_master_url is truthy)
 
 - include_tasks: start_splunk.yml
 

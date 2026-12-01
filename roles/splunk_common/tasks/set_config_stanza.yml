@@ -12,7 +12,7 @@
     group: "{{ omit if ansible_system | default('') is match('CYGWIN.*|Win32NT') else splunk.group }}"
   become: yes
   become_user: "{{ splunk.user }}"
-  when: stanza_name and not stanza_settings
+  when: stanza_name is truthy and not stanza_settings
 
 - name: "Set options in {{ stanza_name }}"
   splunk_config:
@@ -32,5 +32,5 @@
   with_dict: "{{ stanza_settings | default({}) }}"
   loop_control:
     loop_var: stanza_setting
-  when: stanza_name and stanza_settings
+  when: stanza_name is truthy and stanza_settings is truthy
   no_log: "{{ hide_password }}"

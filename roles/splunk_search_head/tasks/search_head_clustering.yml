@@ -2,7 +2,7 @@
 - include_tasks: ../../../roles/splunk_common/tasks/wait_for_splunk_instance.yml
   vars:
     splunk_instance_address: "{{ splunk.deployer_url }}"
-  when: "'deployer_url' in splunk and splunk.deployer_url"
+  when: "'deployer_url' in splunk and splunk.deployer_url is truthy"
 #INFRA-38882: Update exec command?
 - name: Initialize SHC cluster config
   vars:
@@ -51,7 +51,7 @@
 - include_tasks: ../../../roles/splunk_common/tasks/wait_for_splunk_instance.yml
   vars:
     splunk_instance_address: "{{ splunk.deployer_url }}"
-  when: "'deployer_url' in splunk and splunk.deployer_url"
+  when: "'deployer_url' in splunk and splunk.deployer_url is truthy"
 
 - name: Wait for all Noah SHC members before captain bootstrap
   uri:

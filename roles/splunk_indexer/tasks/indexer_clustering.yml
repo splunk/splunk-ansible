@@ -69,7 +69,7 @@
   set_fact:
     idxc_server_conf_content: "{{ splunk.conf.server.content }}"
   when:
-    - "'conf' in splunk and splunk.conf"
+    - "'conf' in splunk and splunk.conf is truthy"
     - splunk.conf is mapping
     - "'server' in splunk.conf"
     - "'content' in splunk.conf.server"
@@ -80,7 +80,7 @@
       {{ (splunk_conf_effective | default(splunk.conf))
           | splunk_conf_stanzas(splunk.home + '/etc/system/local', 'server') }}
   when:
-    - "'conf' in splunk and splunk.conf"
+    - "'conf' in splunk and splunk.conf is truthy"
     - splunk.conf is not mapping
 
 - name: Check if SSL replication port is configured in server.conf

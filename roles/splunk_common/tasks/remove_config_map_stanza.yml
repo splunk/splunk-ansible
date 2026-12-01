@@ -15,7 +15,7 @@
   loop_control:
     loop_var: config_map_stanza_setting
   when:
-    - config_map_stanza_name and config_map_stanza_settings
+    - config_map_stanza_name is truthy and config_map_stanza_settings is truthy
     - >-
       not (splunk_kvservice_enabled | default(false) | bool
            and config_map_stanza_name == 'kvstore'
