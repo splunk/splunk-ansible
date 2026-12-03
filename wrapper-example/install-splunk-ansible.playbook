@@ -1,14 +1,10 @@
 ---
-# this is done in 2 host sets, as we need to disable fact gathering until ansible is installed.
+# This is done in 2 host sets because fact gathering needs Python on the targets.
 - hosts: all
   gather_facts: False
   pre_tasks:
-    - name: Install python for Ansible
-      raw: test -e /usr/bin/python || (apt -y update && apt install -y python)
-      register: output
-      changed_when: output.stdout != ""
-    - name: install ansible
-      raw: test -e /usr/bin/ansible || (apt -y update && apt install -y ansible)
+    - name: Install Python for Ansible
+      raw: apt -y update && apt install -y python3 python3-venv
       register: output
       changed_when: output.stdout != ""
 
@@ -31,15 +27,15 @@
         - sudo
         - iputils-ping
         - dnsutils
-        - ansible
-        - python-yaml
-        - python-pip
+        - python3-venv
 
     - name: Install splunk-ansible pip requirements
       pip:
-        name: 
+        name:
           - requests
-          - ansible
+          - "ansible>=15,<16"
+        virtualenv: /opt/ansible-venv
+        virtualenv_command: /usr/bin/python3 -m venv
 
     - name: Wait for splunk-ansible updates to finish
       shell: "while fuser /var/lib/dpkg/lock >/dev/null 2>&1; do sleep 1; done;"

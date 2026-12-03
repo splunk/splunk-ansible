@@ -1,20 +1,19 @@
 ---
 - include_tasks: ../../../roles/splunk_common/tasks/set_as_deployment_client.yml
   when:
-    - splunk.deployment_server is defined
-    - splunk.deployment_server
+    - splunk.deployment_server is defined and splunk.deployment_server is truthy
     - not splunk_search_head_cluster | bool
 
 - include_tasks: ../../../roles/splunk_common/tasks/provision_apps.yml
   when:
-    - "'apps_location' in splunk and splunk.apps_location"
+    - "'apps_location' in splunk and splunk.apps_location is truthy"
     - splunk.deployment_server is not defined or not splunk.deployment_server
   vars:
     app_list: "{{ splunk.apps_location }}"
 
 - include_tasks: ../../../roles/splunk_common/tasks/provision_apps.yml
   when:
-    - "'app_paths_install' in splunk and 'default' in splunk.app_paths_install and splunk.app_paths_install.default"
+    - "'app_paths_install' in splunk and 'default' in splunk.app_paths_install and splunk.app_paths_install.default is truthy"
   vars:
     app_list: "{{ splunk.app_paths_install.default }}"
 

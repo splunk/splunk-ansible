@@ -19,7 +19,7 @@
   no_log: "{{ hide_password }}"
 
 - include_tasks: enable_smartstore.yml
-  when: splunk.smartstore
+  when: splunk.smartstore is truthy
 
 - name: Set the current node as a Splunk indexer cluster master
   command: "{{ splunk.exec }} edit cluster-config -mode master -replication_factor {{ splunk.idxc.replication_factor }} -search_factor {{ splunk.idxc.search_factor }} -secret '{{ splunk.idxc.pass4SymmKey }}' -cluster_label '{{ splunk.idxc.label }}' -auth '{{ splunk.admin_user }}:{{ splunk.password }}'"

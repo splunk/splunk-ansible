@@ -13,11 +13,11 @@ Verify they are all running with docker ps:
 wrapper-example$ docker ps
 
 CONTAINER ID        IMAGE                       COMMAND               CREATED             STATUS              PORTS                   NAMES
-1337ac381424        debian_buster_sshd          "/usr/sbin/sshd -D"   5 seconds ago       Up 3 seconds        0.0.0.0:32772->22/tcp   wrapper-example_cluster_master_1
-a325a28ba9ea        debian_buster_sshd          "/usr/sbin/sshd -D"   5 seconds ago       Up 4 seconds        0.0.0.0:32771->22/tcp   wrapper-example_indexer3_1
-88d8ab42bc11        debian_buster_sshd          "/usr/sbin/sshd -D"   5 seconds ago       Up 4 seconds        0.0.0.0:32770->22/tcp   wrapper-example_indexer1_1
-29d73413c155        debian_buster_sshd          "/usr/sbin/sshd -D"   5 seconds ago       Up 4 seconds        0.0.0.0:32769->22/tcp   wrapper-example_indexer2_1
-2646ede6484a        debian_buster_sshd          "/usr/sbin/sshd -D"   6 seconds ago       Up 5 seconds        0.0.0.0:32768->22/tcp   wrapper-example_search_head_1
+1337ac381424        debian_trixie_sshd          "/usr/sbin/sshd -D"   5 seconds ago       Up 3 seconds        0.0.0.0:32772->22/tcp   wrapper-example_cluster_master_1
+a325a28ba9ea        debian_trixie_sshd          "/usr/sbin/sshd -D"   5 seconds ago       Up 4 seconds        0.0.0.0:32771->22/tcp   wrapper-example_indexer3_1
+88d8ab42bc11        debian_trixie_sshd          "/usr/sbin/sshd -D"   5 seconds ago       Up 4 seconds        0.0.0.0:32770->22/tcp   wrapper-example_indexer1_1
+29d73413c155        debian_trixie_sshd          "/usr/sbin/sshd -D"   5 seconds ago       Up 4 seconds        0.0.0.0:32769->22/tcp   wrapper-example_indexer2_1
+2646ede6484a        debian_trixie_sshd          "/usr/sbin/sshd -D"   6 seconds ago       Up 5 seconds        0.0.0.0:32768->22/tcp   wrapper-example_search_head_1
 ```
 
 Next we'll copy our target key in for passwordless login:
@@ -67,7 +67,7 @@ We're now ready to test our first run.  Let's test this with the hello-world.pla
 $ ansible-playbook -vv -i ansible_inventory.yaml hello-world.playbook
 ```
 
-This playbook will install a simple python-minimal instance, and then send "echo hello_world" to the command line, and store
+This playbook ensures Python 3 is installed, then sends "echo hello_world" to the command line and stores
 the output in a registered var.  By running with -vv on ansible-playbook, we'll be able to see that register in the task:
 ```
 TASK [echo hello_world on each host] ****************************************************************************************************************************************************************

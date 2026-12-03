@@ -53,7 +53,7 @@
   register: create_hec_token
   changed_when: create_hec_token.status == 201
   when:
-    - ('hec' in splunk and 'token' in splunk.hec and splunk.hec.token) or ('hec_token' in splunk and splunk.hec_token)
+    - ('hec' in splunk and 'token' in splunk.hec and splunk.hec.token is truthy) or ('hec_token' in splunk and splunk.hec_token is truthy)
 
 - name: Build global HEC body
   set_fact:

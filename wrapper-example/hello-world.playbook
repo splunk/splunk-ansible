@@ -3,7 +3,7 @@
   gather_facts: False
   pre_tasks:
     - name: Install python for Ansible
-      raw: test -e /usr/bin/python || (apt -y update && apt install -y python-minimal)
+      raw: test -x /usr/bin/python3 || (apt -y update && apt install -y python3)
       register: output
       changed_when: output.stdout != ""
 

@@ -13,7 +13,7 @@
 - name: Execute playbooks
   include_tasks: "{{ lookup('first_found', play_locations) }}"
   vars:
-    play_locations:
-      - "{{ playbook }}"
-      - "{% if downloaded_plays.dest is defined %}{{ downloaded_plays.dest }}{% endif %}"
-      - "{{ config.defaults_dir + '/' + playbook|basename }}"
+    play_locations: >-
+      {{ [playbook]
+         + ([downloaded_plays.dest] if downloaded_plays.dest is defined else [])
+         + [config.defaults_dir + '/' + (playbook | basename)] }}

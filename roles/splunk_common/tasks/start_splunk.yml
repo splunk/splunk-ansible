@@ -25,7 +25,7 @@
     command: "{{ splunk.exec }} start --accept-license --answer-yes --no-prompt"
     register: start_splunk
     changed_when: start_splunk.rc == 0 and 'already running' not in start_splunk.stdout
-    when: not splunk.enable_service
+    when: not (splunk.enable_service | bool)
     until: start_splunk.rc == 0
     retries: 5
     delay: 10
@@ -39,7 +39,7 @@
     become: yes
     become_user: "{{ privileged_user }}"
     when:
-      - splunk.enable_service
+      - splunk.enable_service | bool
       - ansible_system is match("Linux")
 
   - name: "Start Splunk via Windows service"
@@ -47,7 +47,7 @@
       name: splunkd
       state: started
     when:
-      - splunk.enable_service
+      - splunk.enable_service | bool
       - ansible_os_family == "Windows"
 
 - include_tasks: check_uds_file.yml

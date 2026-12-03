@@ -6,6 +6,6 @@ docker
 requests
 coverage
 caniusepython3
-ansible
+ansible>=15,<16
 ansible-lint
 testinfra
