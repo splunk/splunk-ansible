@@ -25,11 +25,11 @@
     section: "volume:{{ index.remoteName }}"
     option: "{{ item.key }}"
     value: "{{ item.value }}"
-  with_items:
-    - { key: "remote.s3.access_key", value: "{{ index.s3.access_key }}" }
-    - { key: "remote.s3.secret_key", value: "{{ index.s3.secret_key }}" }
-    - { key: "remote.s3.endpoint", value: "{{ index.s3.endpoint }}" }
-  when: index.s3 is defined
+  with_items: >-
+    {{ [{'key': 'remote.s3.access_key', 'value': index.s3.access_key},
+        {'key': 'remote.s3.secret_key', 'value': index.s3.secret_key},
+        {'key': 'remote.s3.endpoint', 'value': index.s3.endpoint}]
+       if index.s3 is defined else [] }}
   no_log: true
 
 - name: Write paths for the index

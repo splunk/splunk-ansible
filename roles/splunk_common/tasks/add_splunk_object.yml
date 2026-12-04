@@ -6,8 +6,7 @@
   command: "{{ splunk.exec }} add {{ item }} -auth {{ splunk.admin_user }}:{{ splunk.password }}"
   become: yes
   become_user: "{{ splunk.user }}"
-  with_items: "{{ splunk.add }}"
-  when: splunk.add is defined
+  with_items: "{{ splunk.add | default([], true) }}"
   register: task_result
   until: task_result.rc == 0 or "already exists" in task_result.stderr
   changed_when: task_result.rc == 0

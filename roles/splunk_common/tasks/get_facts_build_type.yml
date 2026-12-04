@@ -28,5 +28,5 @@
       when: splunk.build_location is match(".*\.deb$")
   when:
     - splunk_build_type is not defined
-    - splunk_build_type is not none
+    - "'build_location' in splunk"
     - splunk.build_location is not none
