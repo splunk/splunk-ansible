@@ -19,7 +19,7 @@
 
 - include_tasks: ../../splunk_common/tasks/peer_cluster_master.yml
   when:
-    - splunk_indexer_cluster or splunk.multisite_master is defined
+    - (splunk_indexer_cluster | bool) or splunk.multisite_master is defined
     - splunk.set_search_peers is defined
     - splunk.set_search_peers | bool
 

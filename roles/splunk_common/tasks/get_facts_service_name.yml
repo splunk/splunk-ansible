@@ -45,4 +45,4 @@
         - splunk.role != "splunk_universal_forwarder"
   when:
     - splunk_service_name is not defined or not splunk_service_name
-    - splunk.enable_service
+    - splunk.enable_service | bool

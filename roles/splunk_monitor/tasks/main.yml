@@ -64,7 +64,7 @@
   register: distributed_info
   no_log: "{{ hide_password }}"
   when:
-    - splunk_indexer_cluster or splunk.multisite_master is defined
+    - (splunk_indexer_cluster | bool) or splunk.multisite_master is defined
     - cluster_master_peers is defined and (cluster_master_peers | length > 0)
   until: cluster_master_peers | length == (cluster_master_peers | intersect(distributed_info['json']['entry'] | selectattr('content.status','defined') | selectattr('content.status', 'search', 'Up') | map(attribute='content.peerName') | list) | length)
   retries: "{{ retry_num }}"
