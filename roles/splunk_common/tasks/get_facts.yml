@@ -84,17 +84,17 @@
 # and allowing upgrades between new and old hashes of the same version.
 - name: "Setting upgrade fact"
   set_fact:
-    splunk_upgrade: "{{ not first_run and 'build_location' in splunk and splunk.build_location and not splunk_install and splunk_target_version and ((splunk_target_version != splunk_current_version) or (splunk_current_build_hash != splunk_target_build_hash))| default(False, true) }}"
+    splunk_upgrade: "{{ not first_run and 'build_location' in splunk and splunk.build_location | default('', true) | length > 0 and not splunk_install and splunk_target_version and ((splunk_target_version != splunk_current_version) or (splunk_current_build_hash != splunk_target_build_hash))| default(False, true) }}"
 
 # determine if we need to set up indexer clusters
 - name: "Setting indexer cluster fact from config"
   set_fact:
-    splunk_indexer_cluster: "{{ True if 'cluster_master_url' in splunk and splunk.cluster_master_url else False }}"
+    splunk_indexer_cluster: "{{ True if 'cluster_master_url' in splunk and splunk.cluster_master_url | default('', true) | length > 0 else False }}"
 
 # determine if we need to set up search head clusters
 - name: "Setting search head cluster fact from config"
   set_fact:
-    splunk_search_head_cluster: "{{ True if 'search_head_captain_url' in splunk and splunk.search_head_captain_url else False }}"
+    splunk_search_head_cluster: "{{ True if 'search_head_captain_url' in splunk and splunk.search_head_captain_url | default('', true) | length > 0 else False }}"
 
 # determine if we need to set up forward servers
 # First, if they are manually specified in the config, use them
