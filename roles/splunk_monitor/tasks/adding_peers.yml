@@ -29,7 +29,7 @@
 
 - name: Create list of peers
   set_fact:
-    group_list: "{{ (groups['splunk_indexer'] | default([])) + (groups['splunk_search_head'] | default([])) + (groups['splunk_search_head_captain'] | default([])) + (groups['splunk_cluster_master'] | default([])) + (groups['splunk_deployment_server']| default([])) + (groups['splunk_license_master'] | default([])) + (groups['splunk_standalone'] | default([])) + (groups['splunk_deployer'] | default([])) + (splunk['manual_monitor_list'] | default([])) }}"
+    group_list: "{{ (groups['splunk_indexer'] | default([], true)) + (groups['splunk_search_head'] | default([], true)) + (groups['splunk_search_head_captain'] | default([], true)) + (groups['splunk_cluster_master'] | default([], true)) + (groups['splunk_deployment_server']| default([], true)) + (groups['splunk_license_master'] | default([], true)) + (groups['splunk_standalone'] | default([], true)) + (groups['splunk_deployer'] | default([], true)) + (splunk['manual_monitor_list'] | default([], true)) }}"
 
 - name: Fetch existing peers
   splunk_api:
@@ -88,7 +88,7 @@
   with_items: "{{ group_list }}"
 
 - name: Set search peers
-  command: "{{ splunk.exec }} add search-server {{ cert_prefix }}://{{ item }}:{{ splunk.svc_port }} -auth {{ splunk.admin_user }}:{{ splunk.password }} -remoteUsername {{ splunk['remote-credentials'][item]['admin_user'] | default(splunk.admin_user) }} -remotePassword {{ splunk['remote-credentials'][item]['admin_password'] | default(splunk.password) }}"
+  command: "{{ splunk.exec }} add search-server {{ cert_prefix }}://{{ item }}:{{ splunk.svc_port }} -auth {{ splunk.admin_user }}:{{ splunk.password }} -remoteUsername {{ splunk['remote-credentials'][item]['admin_user'] | default(splunk.admin_user, true) }} -remotePassword {{ splunk['remote-credentials'][item]['admin_password'] | default(splunk.password, true) }}"
   become: yes
   become_user: "{{ splunk.user }}"
   register: set_as_peer

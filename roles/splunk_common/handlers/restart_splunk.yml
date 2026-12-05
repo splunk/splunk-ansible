@@ -16,7 +16,7 @@
   delay: "{{ restart_retry_delay }}"
   when:
     - not splunk.enable_service
-    - splunk_noah_enabled | default(false) | bool
+    - splunk_noah_enabled | default(false, true) | bool
 
 - name: "Restart classic splunkd service - Via CLI"
   command: "{{ splunk.exec }} restart --answer-yes --accept-license"
@@ -28,7 +28,7 @@
   delay: "{{ restart_retry_delay }}"
   when:
     - not splunk.enable_service
-    - not (splunk_noah_enabled | default(false) | bool)
+    - not (splunk_noah_enabled | default(false, true) | bool)
 
 - name: "Restart the splunkd service - Via Linux systemd or init"
   service:

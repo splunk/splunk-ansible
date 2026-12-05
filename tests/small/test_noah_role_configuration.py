@@ -62,7 +62,7 @@ def test_common_role_calls_noah_at_the_two_lifecycle_boundaries():
 
     assert pre_auth["include_role"]["tasks_from"] == "pre_auth"
     assert post_config["include_role"]["tasks_from"] == "post_config"
-    expected_gate = "splunk_noah_enabled | default(false) | bool"
+    expected_gate = "splunk_noah_enabled | default(false, true) | bool"
     assert pre_auth["when"] == expected_gate
     assert post_config["when"] == expected_gate
     pre_index = tasks.index(pre_auth)
@@ -149,13 +149,13 @@ def test_noah_role_normalizes_effective_server_files_for_shared_writer():
 
     # This is the value consumed by the generic config writer. Using a separate
     # fact also works when splunk.conf itself came from immutable extra-vars.
-    assert "splunk_conf_effective | default(splunk.conf)" in common
+    assert "splunk_conf_effective | default(splunk.conf, true)" in common
 
     for task_file in (
         "roles/splunk_indexer/tasks/indexer_clustering.yml",
         "roles/splunk_indexer/tasks/setup_multisite.yml",
     ):
-        assert "splunk_conf_effective | default(splunk.conf)" in read_file(task_file)
+        assert "splunk_conf_effective | default(splunk.conf, true)" in read_file(task_file)
 
 
 def test_noah_filters_expose_shared_normalization_and_path_identity():
@@ -195,7 +195,7 @@ def test_search_head_prestart_configuration_is_shared_by_classic_and_noah():
     assert 'option: "search_head_uri"' in text
     assert "shc_prestart_configured: true" in text
     assert "shc_prestart_defer_initial_restart: true" in text
-    assert "not (splunk_noah_enabled | default(false) | bool)" in text
+    assert "not (splunk_noah_enabled | default(false, true) | bool)" in text
     assert "shcclustering" not in text
 
 
@@ -287,12 +287,12 @@ def test_shc_retries_are_mode_specific_but_restart_elimination_is_shared():
     wait_members = named_task(tasks, "Wait for all Noah SHC members before captain bootstrap")
     bootstrap = named_task(tasks, "Boostrap SHC captain")
 
-    expected_retries = "{{ shc_sync_retry_num if (splunk_noah_enabled | default(false) | bool) else retry_num }}"
+    expected_retries = "{{ shc_sync_retry_num if (splunk_noah_enabled | default(false, true) | bool) else retry_num }}"
     assert initialize["retries"] == expected_retries
     assert bootstrap["retries"] == expected_retries
-    assert "splunk_noah_enabled | default(false) | bool" in wait_members["when"]
-    assert "not (shc_prestart_configured | default(false) | bool)" in initialize["when"]
-    assert "not (shc_prestart_configured | default(false) | bool)" in bootstrap["changed_when"]
+    assert "splunk_noah_enabled | default(false, true) | bool" in wait_members["when"]
+    assert "not (shc_prestart_configured | default(false, true) | bool)" in initialize["when"]
+    assert "not (shc_prestart_configured | default(false, true) | bool)" in bootstrap["changed_when"]
 
 
 def test_defer_state_is_consumed_after_splunkd_start_in_common_role():
@@ -320,7 +320,7 @@ def test_defer_state_is_consumed_after_splunkd_start_in_common_role():
     # It must set the flag to false
     assert consume_task["set_fact"]["shc_prestart_defer_initial_restart"] is False
     # It must be conditional on the flag being true (no-op when not set)
-    assert consume_task["when"] == "shc_prestart_defer_initial_restart | default(false) | bool"
+    assert consume_task["when"] == "shc_prestart_defer_initial_restart | default(false, true) | bool"
 
 
 def test_role_level_restart_check_is_guarded_and_site_level_has_safety_net():
@@ -336,7 +336,7 @@ def test_role_level_restart_check_is_guarded_and_site_level_has_safety_net():
     site_block = site_tasks[0]["tasks"][0]["block"]
 
     # The search-head role still skips its own restart check during bootstrap
-    assert "not (shc_prestart_defer_initial_restart | default(false) | bool)" in restart_check["when"]
+    assert "not (shc_prestart_defer_initial_restart | default(false, true) | bool)" in restart_check["when"]
 
     # site.yml clears the deferral flag before the final restart probe so that
     # post-task config changes are never silently left unapplied
@@ -403,8 +403,8 @@ def test_restart_handler_keeps_the_existing_notification_contract():
     restart_tasks = load_yaml("roles/splunk_common/handlers/restart_splunk.yml")
     noah = named_task(restart_tasks, "Restart Noah-managed splunkd - Via bounded CLI stop and start")
     classic = named_task(restart_tasks, "Restart classic splunkd service - Via CLI")
-    assert "splunk_noah_enabled | default(false) | bool" in noah["when"]
+    assert "splunk_noah_enabled | default(false, true) | bool" in noah["when"]
     assert noah["shell"].startswith("set -e\n")
     assert " restart " not in noah["shell"]
-    assert "not (splunk_noah_enabled | default(false) | bool)" in classic["when"]
+    assert "not (splunk_noah_enabled | default(false, true) | bool)" in classic["when"]
     assert " restart --answer-yes --accept-license" in classic["command"]

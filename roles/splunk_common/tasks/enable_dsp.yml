@@ -64,7 +64,7 @@
   with_items:
     - {key: "server", value: "{{ splunk.dsp.server }}"}
     - {key: "clientCert", value: "{{ '{{ splunk.home }}/etc/auth/dsp-fwd-chain.pem' if splunk.dsp.cert == 'auto' else splunk.dsp.cert }}"}
-    - {key: "sslVerifyServerCert", value: "{{ splunk.s2s.verify | default('false') }}"}
+    - {key: "sslVerifyServerCert", value: "{{ splunk.s2s.verify | default('false', true) }}"}
   when:
     - splunk.dsp.server is defined and splunk.dsp.server
     - splunk.dsp.cert is defined and splunk.dsp.cert

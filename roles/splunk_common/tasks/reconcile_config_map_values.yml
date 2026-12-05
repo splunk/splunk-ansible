@@ -21,7 +21,7 @@
   include_tasks: remove_config_map_stanza.yml
   vars:
     config_map_stanza_name: "{{ previous_stanza.key }}"
-    config_map_stanza_settings: "{{ previous_stanza.value | default({}) }}"
+    config_map_stanza_settings: "{{ previous_stanza.value | default({}, true) }}"
   with_dict: >-
     {{ ((config_map_managed_values.content | b64decode | from_yaml)
         if config_map_managed_values_file.stat.exists else {}) | default({}, true)

@@ -8,5 +8,5 @@
 - name: "Set target version fact (yum)"
   set_fact:
     splunk_target_version: "{{ item.version }}"
-  when: item.version is version_compare( splunk_target_version|default('0.0.0'), '>')
+  when: item.version is version_compare( splunk_target_version|default('0.0.0', true), '>')
   loop: "{{ result.results }}"

@@ -2,8 +2,8 @@
 - name: Validate pre-start SHC deployer configuration inputs
   assert:
     that:
-      - splunk.shc.pass4SymmKey | default("") | length > 0
-      - splunk.shc.label | default("") | length > 0
+      - splunk.shc.pass4SymmKey | default("", true) | length > 0
+      - splunk.shc.label | default("", true) | length > 0
     fail_msg: >-
       Pre-start SHC deployer configuration requires the SHC label and shared
       symmetric key.

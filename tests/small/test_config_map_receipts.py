@@ -113,7 +113,7 @@ def test_targets_with_no_desired_settings_are_still_reconciled():
     record = named_task(tasks, "Record ConfigMap-owned values")
     forget = named_task(tasks, "Remove ConfigMap ownership record")
 
-    assert reconcile["when"] == "reconcile_config_map_values | default(false) | bool"
+    assert reconcile["when"] == "reconcile_config_map_values | default(false, true) | bool"
     assert "conf_stanzas | length > 0" in record["when"]
     assert "conf_stanzas | length == 0" in forget["when"]
     forget_args = forget.get("splunk_config", forget.get("file"))

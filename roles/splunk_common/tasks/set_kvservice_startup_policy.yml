@@ -18,14 +18,14 @@
   when:
     - kvservice_release_supports_migration | bool
     - splunk_kvservice_enabled | bool
-    - kvservice_fresh_install | default(false) | bool
+    - kvservice_fresh_install | default(false, true) | bool
     - splunk.role != "splunk_indexer"
 
 - name: Persist indexer qualification for fresh KVService installations
   when:
     - kvservice_release_supports_migration | bool
     - splunk_kvservice_enabled | bool
-    - kvservice_fresh_install | default(false) | bool
+    - kvservice_fresh_install | default(false, true) | bool
     - splunk.role not in ["splunk_ingestor", "splunk_indexer"]
   block:
     - name: Check whether the KV Store state directory exists
@@ -56,13 +56,13 @@
   when:
     - kvservice_release_supports_migration | bool
     - splunk_kvservice_enabled | bool
-    - not (kvservice_fresh_install | default(false) | bool)
+    - not (kvservice_fresh_install | default(false, true) | bool)
     - splunk.role != "splunk_indexer"
   block:
     - name: Read the saved KV Store backend without invoking Splunk
       command:
         argv:
-          - "{{ ansible_facts.python.executable | default(ansible_python_interpreter | default('/usr/bin/python3')) }}"
+          - "{{ ansible_facts.python.executable | default(ansible_python_interpreter | default('/usr/bin/python3', true), true) }}"
           - -c
           - |
             import configparser

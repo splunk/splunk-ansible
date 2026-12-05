@@ -72,7 +72,7 @@
     - name: Extract server.conf content for pre-start SSL check (list format)
       set_fact:
         idxc_prestart_server_conf_content: >-
-          {{ (splunk_conf_effective | default(splunk.conf))
+          {{ (splunk_conf_effective | default(splunk.conf, true))
               | splunk_conf_stanzas(splunk.home + '/etc/system/local', 'server') }}
       when:
         - "'conf' in splunk and splunk.conf"
@@ -81,8 +81,8 @@
     - name: Determine SSL replication mode before start
       set_fact:
         idxc_prestart_ssl_replication: >-
-          {{ (splunk.idxc.replication_ssl | default(false) | bool)
-             or ((idxc_prestart_server_conf_content | default({})).keys()
+          {{ (splunk.idxc.replication_ssl | default(false, true) | bool)
+             or ((idxc_prestart_server_conf_content | default({}, true)).keys()
                  | select('match', '^replication_port-ssl://')
                  | list | length > 0) }}
 
@@ -95,7 +95,7 @@
     - name: Resolve cluster manager URI for pre-start clustering
       set_fact:
         idxc_prestart_manager_uri: >-
-          {{ ('https' if (splunk.ssl.enable | default(true) | bool) else 'http')
+          {{ ('https' if (splunk.ssl.enable | default(true, true) | bool) else 'http')
              ~ '://' ~ idxc_prestart_cm_host ~ ':' ~ splunk.svc_port }}
 
     # SSL peers already have [replication_port-ssl://PORT] from splunk.conf.server.content,

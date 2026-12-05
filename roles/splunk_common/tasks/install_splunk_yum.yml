@@ -2,7 +2,7 @@
 # https://github.com/ansible/ansible/issues/18979
 - name: Import Splunk key
   rpm_key:
-    key: "{{ splunk.build_location_rpm_key | default('https://docs.splunk.com/images/6/6b/SplunkPGPKey.pub') }}"
+    key: "{{ splunk.build_location_rpm_key | default('https://docs.splunk.com/images/6/6b/SplunkPGPKey.pub', true) }}"
     state: present
 
 - name: Install Splunk (yum)
@@ -10,8 +10,8 @@
     name: "{{ splunk.build_location }}"
     state: "{{ 'latest' if splunk_upgrade else 'present' }}"
   environment:
-    http_proxy: "{{ lookup('env','http_proxy') | default('') }}"
-    https_proxy: "{{ lookup('env','https_proxy') | default('') }}"
+    http_proxy: "{{ lookup('env','http_proxy') | default('', true) }}"
+    https_proxy: "{{ lookup('env','https_proxy') | default('', true) }}"
   register: install_result
   until: install_result is succeeded
   retries: "{{ retry_num }}"

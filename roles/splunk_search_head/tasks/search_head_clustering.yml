@@ -13,12 +13,12 @@
   register: task_result
   changed_when: task_result.rc == 0
   until: task_result.rc == 0
-  retries: "{{ shc_sync_retry_num if (splunk_noah_enabled | default(false) | bool) else retry_num }}"
+  retries: "{{ shc_sync_retry_num if (splunk_noah_enabled | default(false, true) | bool) else retry_num }}"
   delay: "{{ retry_delay }}"
   notify:
     - Restart the splunkd service
   no_log: "{{ hide_password }}"
-  when: not (shc_prestart_configured | default(false) | bool)
+  when: not (shc_prestart_configured | default(false, true) | bool)
 
 - name: Set desired preferred captaincy
   splunk_api:
@@ -44,7 +44,7 @@
 
 - name: Flush restart handlers
   meta: flush_handlers
-  when: not (shc_prestart_configured | default(false) | bool)
+  when: not (shc_prestart_configured | default(false, true) | bool)
 
 - include_tasks: ../../../roles/splunk_common/tasks/wait_for_splunk_process.yml
 
@@ -65,7 +65,7 @@
   delay: "{{ retry_delay }}"
   loop: "{{ groups['splunk_search_head'] | difference([inventory_hostname]) }}"
   when:
-    - splunk_noah_enabled | default(false) | bool
+    - splunk_noah_enabled | default(false, true) | bool
     - splunk_search_head_captain | bool
   no_log: "{{ hide_password }}"
 
@@ -79,9 +79,9 @@
   until: task_result.rc == 0 or "node seems to have already joined another cluster" in task_result.stderr
   changed_when:
     - task_result.rc == 0
-    - not (shc_prestart_configured | default(false) | bool)
+    - not (shc_prestart_configured | default(false, true) | bool)
   failed_when: task_result.rc !=0 and "node seems to have already joined another cluster" not in task_result.stderr
-  retries: "{{ shc_sync_retry_num if (splunk_noah_enabled | default(false) | bool) else retry_num }}"
+  retries: "{{ shc_sync_retry_num if (splunk_noah_enabled | default(false, true) | bool) else retry_num }}"
   delay: "{{ retry_delay }}"
   notify:
     - Restart the splunkd service

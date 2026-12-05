@@ -7,7 +7,7 @@
 - include_tasks: ../../../roles/splunk_common/tasks/wait_for_splunk_instance.yml
   vars:
     splunk_instance_address: "{{ splunk.multisite_master }}"
-  when: not (idxc_cluster_preseeded | default(false) | bool)
+  when: not (idxc_cluster_preseeded | default(false, true) | bool)
 
 - name: Convert Extrenal Cluster Master Name into Internal URI
   set_fact:
@@ -27,7 +27,7 @@
 - name: Extract server.conf content from splunk.conf (list format, multisite)
   set_fact:
     multisite_server_conf_content: >-
-      {{ (splunk_conf_effective | default(splunk.conf))
+      {{ (splunk_conf_effective | default(splunk.conf, true))
           | splunk_conf_stanzas(splunk.home + '/etc/system/local', 'server') }}
   when:
     - "'conf' in splunk and splunk.conf"
@@ -36,12 +36,12 @@
 - name: Check if SSL replication port is configured in server.conf (multisite)
   set_fact:
     has_ssl_replication_port_in_conf_multisite: >-
-      {{ (multisite_server_conf_content | default({})).keys()
+      {{ (multisite_server_conf_content | default({}, true)).keys()
          | select('match', '^replication_port-ssl://') | list | length > 0 }}
 
 - name: Determine SSL replication mode
   set_fact:
-    use_ssl_replication: "{{ (splunk.idxc.replication_ssl | default(false) | bool) or (has_ssl_replication_port_in_conf_multisite | default(false) | bool) }}"
+    use_ssl_replication: "{{ (splunk.idxc.replication_ssl | default(false, true) | bool) or (has_ssl_replication_port_in_conf_multisite | default(false, true) | bool) }}"
 
 # -replication_port is required by the REST API even in SSL mode; the SSL stanza is restored below.
 - name: Setup Peers with Associated Site
@@ -53,7 +53,7 @@
   until: task_result.rc == 0
   retries: "{{ retry_num }}"
   delay: "{{ retry_delay }}"
-  when: not (idxc_cluster_preseeded | default(false) | bool)
+  when: not (idxc_cluster_preseeded | default(false, true) | bool)
   notify:
       - Restart the splunkd service
   no_log: "{{ hide_password }}"
@@ -68,7 +68,7 @@
   become_user: "{{ splunk.user }}"
   when:
     - use_ssl_replication | bool
-    - not (idxc_cluster_preseeded | default(false) | bool)
+    - not (idxc_cluster_preseeded | default(false, true) | bool)
 
 # The CLI changes system/local. Restore only its SSL stanzas; app configuration
 # stays in its original directory and must not be copied into system/local.
@@ -78,16 +78,16 @@
     conf_file: "server.conf"
     conf_directory: "{{ splunk.home }}/etc/system/local"
     stanza_name: "{{ stanza.key }}"
-    stanza_settings: "{{ stanza.value | default({}) }}"
+    stanza_settings: "{{ stanza.value | default({}, true) }}"
   with_dict: >-
-    {{ (splunk_conf_effective | default(splunk.conf | default([])))
+    {{ (splunk_conf_effective | default(splunk.conf | default([], true), true))
         | splunk_conf_stanzas(splunk.home + '/etc/system/local', 'server',
                               splunk.home + '/etc/system/local') }}
   loop_control:
     loop_var: stanza
   when:
-    - has_ssl_replication_port_in_conf_multisite | default(false) | bool
-    - multisite_server_conf_content | default({}) | length > 0
+    - has_ssl_replication_port_in_conf_multisite | default(false, true) | bool
+    - multisite_server_conf_content | default({}, true) | length > 0
     - stanza.key is match('^replication_port-ssl://')
   no_log: "{{ hide_password }}"
 

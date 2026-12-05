@@ -49,8 +49,8 @@
     msg: "Failed to apply Splunk users: {{ splunk_user_failures | trim }}"
   vars:
     splunk_user_failures: >-
-      {% for result in splunk_user_apply.results if result.status | default(0) not in [200, 201] -%}
-      '{{ result.lookup.item }}' (HTTP {{ result.status | default('no response') }}){% if result.json is defined and result.json.messages is defined %}:
+      {% for result in splunk_user_apply.results if result.status | default(0, true) not in [200, 201] -%}
+      '{{ result.lookup.item }}' (HTTP {{ result.status | default('no response', true) }}){% if result.json is defined and result.json.messages is defined %}:
       {{ result.json.messages | map(attribute='text') | join('; ') | replace(splunk.users[result.lookup.item].password, '**************') }}{% endif %}{% if not loop.last %};{% endif %}
       {% endfor %}
   when: splunk_user_failures | default('', true) | trim | length > 0

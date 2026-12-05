@@ -14,7 +14,7 @@
   loop: "{{ conf_targets }}"
   loop_control:
     loop_var: conf_target
-  when: reconcile_config_map_values | default(false) | bool
+  when: reconcile_config_map_values | default(false, true) | bool
   no_log: "{{ hide_password }}"
 
 # Any failure here leaves conf_probe without usable files, so every file is written in full.

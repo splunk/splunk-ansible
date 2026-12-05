@@ -437,7 +437,7 @@ def test_combine_task_runs_before_the_writer_loop_for_list_form_only():
     combine_task = tasks[combine_index]
 
     assert noah_index < combine_index < writer_index
-    assert "splunk_conf_effective | default(splunk.conf)" in combine_task["set_fact"]["splunk_conf_by_file"]
+    assert "splunk_conf_effective | default(splunk.conf, true)" in combine_task["set_fact"]["splunk_conf_by_file"]
     assert "normalize_splunk_conf_entries(splunk.home + '/etc/system/local')" in (
         combine_task["set_fact"]["splunk_conf_by_file"])
     assert "splunk.conf is not mapping" in combine_task["when"]

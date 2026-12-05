@@ -7,8 +7,8 @@
     section: "{{ config_map_stanza_name }}"
     option: "{{ config_map_stanza_setting.key }}"
     state: absent
-    owner: "{{ omit if ansible_system | default('') is match('CYGWIN.*|Win32NT') else splunk.user }}"
-    group: "{{ omit if ansible_system | default('') is match('CYGWIN.*|Win32NT') else splunk.group }}"
+    owner: "{{ omit if ansible_system | default('', true) is match('CYGWIN.*|Win32NT') else splunk.user }}"
+    group: "{{ omit if ansible_system | default('', true) is match('CYGWIN.*|Win32NT') else splunk.group }}"
   become: yes
   become_user: "{{ splunk.user }}"
   with_dict: "{{ config_map_stanza_settings }}"
@@ -17,6 +17,6 @@
   when:
     - config_map_stanza_name and config_map_stanza_settings
     - >-
-      not (splunk_kvservice_enabled | default(false) | bool
+      not (splunk_kvservice_enabled | default(false, true) | bool
            and config_map_stanza_name == 'kvstore'
            and config_map_stanza_setting.key == 'defaultKVStoreType')

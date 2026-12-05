@@ -5,7 +5,7 @@
 # configure_indexer_cluster_prestart.yml.
 - name: Resolve effective management scheme for pre-start SHC configuration
   set_fact:
-    shc_prestart_scheme: "{{ 'https' if (splunk.ssl.enable | default(true) | bool) else 'http' }}"
+    shc_prestart_scheme: "{{ 'https' if (splunk.ssl.enable | default(true, true) | bool) else 'http' }}"
 
 - name: Set expected pre-start SHC configuration
   set_fact:
@@ -18,10 +18,10 @@
     shc_prestart_server_conf: "{{ splunk.home }}/etc/system/local/server.conf"
     shc_prestart_indexer_peer_enabled: >-
       {{
-        not (splunk_noah_enabled | default(false) | bool)
+        not (splunk_noah_enabled | default(false, true) | bool)
         and (splunk_indexer_cluster | bool)
         and (splunk.multisite_master is not defined)
-        and (splunk.set_search_peers | default(false) | bool)
+        and (splunk.set_search_peers | default(false, true) | bool)
       }}
 
 - name: Validate pre-start SHC configuration inputs
@@ -29,8 +29,8 @@
     that:
       - shc_prestart_scheme in ["http", "https"]
       - shc_prestart_server_name | length > 0
-      - splunk.hostname | default("") | length > 0
-      - splunk.shc.pass4SymmKey | default("") | length > 0
+      - splunk.hostname | default("", true) | length > 0
+      - splunk.shc.pass4SymmKey | default("", true) | length > 0
       - splunk.shc.replication_factor | int > 0
       - splunk.shc.replication_port | int > 0
       - splunk.shc.replication_port | int <= 65535
@@ -46,8 +46,8 @@
 - name: Validate classic pre-start indexer peering inputs
   assert:
     that:
-      - splunk.cluster_master_url | default("") | length > 0
-      - splunk.idxc.pass4SymmKey | default("") | length > 0
+      - splunk.cluster_master_url | default("", true) | length > 0
+      - splunk.idxc.pass4SymmKey | default("", true) | length > 0
     fail_msg: >-
       Classic SHC pre-start indexer peering requires a Cluster Manager endpoint
       and indexer-cluster shared secret.

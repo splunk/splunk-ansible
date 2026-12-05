@@ -79,7 +79,7 @@
   include_role:
     name: splunk_noah
     tasks_from: pre_auth
-  when: splunk_noah_enabled | default(false) | bool
+  when: splunk_noah_enabled | default(false, true) | bool
 
 - include_tasks: enable_admin_auth.yml
 
@@ -145,7 +145,7 @@
 - name: Combine list-form splunk.conf entries by effective file
   set_fact:
     splunk_conf_by_file: >-
-      {{ (splunk_conf_effective | default(splunk.conf))
+      {{ (splunk_conf_effective | default(splunk.conf, true))
          | normalize_splunk_conf_entries(splunk.home + '/etc/system/local') }}
   when:
     - "'conf' in splunk and splunk.conf"
@@ -154,7 +154,7 @@
 
 - include_tasks: set_config_files.yml
   vars:
-    conf_entries: "{% set effective_conf = splunk.conf if splunk.conf is mapping else splunk_conf_by_file | default(splunk.conf) %}{% if effective_conf is mapping %}{{ effective_conf | dict2items }}{% else %}{{ effective_conf }}{% endif %}"
+    conf_entries: "{% set effective_conf = splunk.conf if splunk.conf is mapping else splunk_conf_by_file | default(splunk.conf, true) %}{% if effective_conf is mapping %}{{ effective_conf | dict2items }}{% else %}{{ effective_conf }}{% endif %}"
     reconcile_config_map_values: true
   when: "'conf' in splunk and splunk.conf"
   no_log: "{{ hide_password }}"
@@ -210,7 +210,7 @@
   include_role:
     name: splunk_noah
     tasks_from: post_config
-  when: splunk_noah_enabled | default(false) | bool
+  when: splunk_noah_enabled | default(false, true) | bool
 
 - name: Check SHC participant process state before declarative configuration
   include_tasks: get_splunk_status.yml
@@ -272,7 +272,7 @@
 - name: Consume SHC pre-start restart deferral after splunkd start
   set_fact:
     shc_prestart_defer_initial_restart: false
-  when: shc_prestart_defer_initial_restart | default(false) | bool
+  when: shc_prestart_defer_initial_restart | default(false, true) | bool
 
 - include_tasks: set_certificate_prefix.yml
   when: not uds_enabled | bool

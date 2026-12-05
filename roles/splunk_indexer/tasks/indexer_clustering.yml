@@ -4,7 +4,7 @@
 # for registration would deadlock the parallel manager/peer provisioning.
 - name: Verify pre-seeded Windows peer is active
   when:
-    - idxc_cluster_preseeded | default(false) | bool
+    - idxc_cluster_preseeded | default(false, true) | bool
     - ansible_system is match("CYGWIN.*|Win32NT")
     - not uds_enabled | bool
   vars:
@@ -34,16 +34,16 @@
           - >-
             (idxc_prestart_live_peer.status == 200
              and idxc_prestart_live_peer.json is mapping
-             and idxc_prestart_live_peer.json.entry | default([]) | length == 1
+             and idxc_prestart_live_peer.json.entry | default([], true) | length == 1
              and idxc_prestart_live_peer.json.entry[0].content is mapping
-             and idxc_prestart_live_peer.json.entry[0].content.is_registered | default(none) in [true, false, 0, 1, 'true', 'false'])
+             and idxc_prestart_live_peer.json.entry[0].content.is_registered | default(none, true) in [true, false, 0, 1, 'true', 'false'])
             or
             (idxc_prestart_live_peer.status == 503
              and idxc_prestart_live_peer.json is mapping
-             and idxc_prestart_live_peer.json.messages | default([]) | length == 1
+             and idxc_prestart_live_peer.json.messages | default([], true) | length == 1
              and idxc_prestart_live_peer.json.messages[0] is mapping
-             and idxc_prestart_live_peer.json.messages[0].type | default('') == 'ERROR'
-             and idxc_prestart_live_peer.json.messages[0].text | default('') in
+             and idxc_prestart_live_peer.json.messages[0].type | default('', true) == 'ERROR'
+             and idxc_prestart_live_peer.json.messages[0].text | default('', true) in
                [idxc_peer_disabled_message, idxc_peer_unregistered_message])
         fail_msg: "Cannot verify the pre-seeded Windows peer state; stopping before cluster configuration is skipped."
         quiet: true
@@ -61,7 +61,7 @@
 - include_tasks: ../../../roles/splunk_common/tasks/wait_for_splunk_instance.yml
   vars:
     splunk_instance_address: "{{ splunk.cluster_master_url }}"
-  when: not (idxc_cluster_preseeded | default(false) | bool)
+  when: not (idxc_cluster_preseeded | default(false, true) | bool)
 
 # CSPL-4006: Check if SSL replication port is configured in server.conf
 # If SSL port exists, we should NOT use -replication_port flag as it will overwrite the SSL config
@@ -77,7 +77,7 @@
 - name: Extract server.conf content from splunk.conf (list format)
   set_fact:
     idxc_server_conf_content: >-
-      {{ (splunk_conf_effective | default(splunk.conf))
+      {{ (splunk_conf_effective | default(splunk.conf, true))
           | splunk_conf_stanzas(splunk.home + '/etc/system/local', 'server') }}
   when:
     - "'conf' in splunk and splunk.conf"
@@ -86,12 +86,12 @@
 - name: Check if SSL replication port is configured in server.conf
   set_fact:
     has_ssl_replication_port_in_conf: >-
-      {{ (idxc_server_conf_content | default({})).keys()
+      {{ (idxc_server_conf_content | default({}, true)).keys()
          | select('match', '^replication_port-ssl://') | list | length > 0 }}
 
 - name: Determine SSL replication mode
   set_fact:
-    use_ssl_replication: "{{ (splunk.idxc.replication_ssl | default(false) | bool) or (has_ssl_replication_port_in_conf | default(false) | bool) }}"
+    use_ssl_replication: "{{ (splunk.idxc.replication_ssl | default(false, true) | bool) or (has_ssl_replication_port_in_conf | default(false, true) | bool) }}"
 
 # -replication_port is required by the REST API even in SSL mode; the SSL stanza is restored below.
 - name: Set current node as indexer cluster peer
@@ -104,7 +104,7 @@
   retries: "{{ retry_num }}"
   delay: "{{ retry_delay }}"
   ignore_errors: yes
-  when: not (idxc_cluster_preseeded | default(false) | bool)
+  when: not (idxc_cluster_preseeded | default(false, true) | bool)
   notify:
     - Restart the splunkd service
   no_log: "{{ hide_password }}"
@@ -119,7 +119,7 @@
   become_user: "{{ splunk.user }}"
   when:
     - use_ssl_replication | bool
-    - not (idxc_cluster_preseeded | default(false) | bool)
+    - not (idxc_cluster_preseeded | default(false, true) | bool)
 
 # The CLI changes system/local. Restore only its SSL stanzas; app configuration
 # stays in its original directory and must not be copied into system/local.
@@ -129,16 +129,16 @@
     conf_file: "server.conf"
     conf_directory: "{{ splunk.home }}/etc/system/local"
     stanza_name: "{{ stanza.key }}"
-    stanza_settings: "{{ stanza.value | default({}) }}"
+    stanza_settings: "{{ stanza.value | default({}, true) }}"
   with_dict: >-
-    {{ (splunk_conf_effective | default(splunk.conf | default([])))
+    {{ (splunk_conf_effective | default(splunk.conf | default([], true), true))
         | splunk_conf_stanzas(splunk.home + '/etc/system/local', 'server',
                               splunk.home + '/etc/system/local') }}
   loop_control:
     loop_var: stanza
   when:
-    - has_ssl_replication_port_in_conf | default(false) | bool
-    - idxc_server_conf_content | default({}) | length > 0
+    - has_ssl_replication_port_in_conf | default(false, true) | bool
+    - idxc_server_conf_content | default({}, true) | length > 0
     - stanza.key is match('^replication_port-ssl://')
   no_log: "{{ hide_password }}"
 
