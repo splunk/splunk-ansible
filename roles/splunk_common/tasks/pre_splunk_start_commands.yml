@@ -4,8 +4,7 @@
   command: "{{ splunk.exec }} {{ item }} -auth {{ splunk.admin_user }}:{{ splunk.password }} --accept-license --answer-yes --no-prompt"
   become: yes
   become_user: "{{ splunk.user }}"
-  with_items: "{{ splunk.before_start_cmd }}"
-  when: splunk.before_start_cmd is defined
+  with_items: "{{ splunk.before_start_cmd | default([], true) }}"
   register: task_result
   until: task_result.rc == 0 or "already exists" in task_result.stderr
   changed_when: task_result.rc == 0

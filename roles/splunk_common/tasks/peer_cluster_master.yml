@@ -55,4 +55,4 @@
 - include_tasks: peer_aux_cluster_masters.yml
   when:
     - "'auxiliary_cluster_masters' in splunk"
-    - splunk.auxiliary_cluster_masters and splunk.auxiliary_cluster_masters | length > 0
+    - splunk.auxiliary_cluster_masters is truthy and splunk.auxiliary_cluster_masters | length > 0

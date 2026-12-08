@@ -15,7 +15,7 @@ While it can be possible to provision a remote instance using these same playboo
 #### Requirements
 In order to run Ansible and use these plays, you need to install the following dependencies on the host you want to deploy as a Splunk Enterprise installation:
 * Linux-based operating system (Debian, CentOS, etc.)
-* Python 2 interpreter
+* Python 3.13 or newer for the Ansible control node (the supported execution mode runs Ansible locally)
 * System utilities:
     * `rsync`
     * `tar`

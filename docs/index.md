@@ -32,6 +32,7 @@ See the [Ansible User Guide](https://docs.ansible.com/ansible/latest/user_guide/
 * [Examples](EXAMPLES.md)
 * [Advanced Usage](ADVANCED.md)
 * [Architecture](ARCHITECTURE.md)
+* [Ansible Upgrade](ANSIBLE_UPGRADE.md)
 * [Contributing](CONTRIBUTING.md)
 * [Changelog](CHANGELOG.md)
 * [License](LICENSE.md)

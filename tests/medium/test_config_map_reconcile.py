@@ -7,7 +7,7 @@ localhost: remove_stale_sok_conf.yml, then the splunk.conf writer tasks taken
 verbatim from roles/splunk_common/tasks/main.yml. Each scenario provisions twice
 against the same splunk.home, under hash_behaviour=merge and =replace.
 
-Requires ansible-playbook (ansible~=11.0 / ansible-core 2.18) on PATH or next to
+Requires ansible-playbook (ansible~=15.0 / ansible-core 2.22) on PATH or next to
 the running interpreter; the tests are skipped otherwise.
 
     python3 -m pytest -sv tests/medium/test_config_map_reconcile.py

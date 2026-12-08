@@ -15,7 +15,7 @@
   register: stop_splunk
   changed_when: stop_splunk.rc == 0
   when:
-    - not splunk.enable_service
+    - not (splunk.enable_service | bool)
     - splunk_status.rc == 0
 
 - name: "Stop Splunk via systemctl"
@@ -23,7 +23,7 @@
     name: "{{ splunk_service_name }}"
     state: stopped
   when:
-    - splunk.enable_service
+    - splunk.enable_service | bool
     - splunk_status.rc == 0
     - ansible_system is match("Linux")
   become: yes
@@ -34,6 +34,6 @@
     name: splunkd
     state: stopped
   when:
-    - splunk.enable_service
+    - splunk.enable_service | bool
     - splunk_status.rc == 0
     - ansible_os_family == "Windows"

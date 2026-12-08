@@ -16,7 +16,7 @@
     - {key: "master_uri", value: "{{ cert_prefix }}://{{ splunk.cluster_master_url }}:{{ splunk.svc_port }}"}
   when:
     - splunk_indexer_cluster | bool
-    - item.value | length > 0
+    - item.value | default('', true) | length > 0
   no_log: "{{ hide_password }}"
   register: indexer_discovery
   loop_control:
@@ -39,7 +39,7 @@
     - {key: "useClientSSLCompression", value: "{{ 'true' if splunk.s2s is defined and splunk.s2s.ssl is defined and splunk.s2s.ssl else '' }}"}
   when:
     - splunk_indexer_cluster | bool
-    - item.value | length > 0
+    - item.value | default('', true) | length > 0
   no_log: "{{ hide_password }}"
   register: tcpout_group
 
@@ -58,7 +58,7 @@
     - {key: "defaultGroup", value: "group1"}
   when:
     - splunk_indexer_cluster | bool
-    - item.value | length > 0
+    - item.value | default('', true) | length > 0
   register: default_tcpout_group
 
 # NOTE: If this task is called or used, it will disable all local indexing!

@@ -34,7 +34,7 @@
     status_code: [200]
     timeout: 10
     use_proxy: no
-  when: "'deployer_push_mode' in splunk.shc and splunk.shc.deployer_push_mode"
+  when: "'deployer_push_mode' in splunk.shc and splunk.shc.deployer_push_mode is truthy"
   no_log: "{{ hide_password }}"
 
 - name: Flush restart handlers
@@ -53,11 +53,11 @@
   delay: "{{ retry_delay }}"
   when:
     - splunk_search_head_cluster | bool
-    - "'apps_location' in splunk and splunk.apps_location"
+    - "'apps_location' in splunk and splunk.apps_location is truthy"
 
 - include_tasks: ../../../roles/splunk_common/tasks/provision_apps.yml
   when:
-    - "'apps_location' in splunk and splunk.apps_location"
+    - "'apps_location' in splunk and splunk.apps_location is truthy"
     - splunk.deployment_server is not defined or not splunk.deployment_server
   vars:
     app_list: "{{ splunk.apps_location }}"
@@ -65,45 +65,45 @@
 # Only find and copy installed apps to the SHC bundle dir if we installed app via 'apps_location'
 - include_tasks: ../../../roles/splunk_common/tasks/find_installed_apps.yml
   when:
-    - "'apps_location' in splunk and splunk.apps_location"
+    - "'apps_location' in splunk and splunk.apps_location is truthy"
     - splunk.deployment_server is not defined or not splunk.deployment_server
 
 - include_tasks: ../../../roles/splunk_common/tasks/copy_installed_apps.yml
   when:
-    - "'apps_location' in splunk and splunk.apps_location"
+    - "'apps_location' in splunk and splunk.apps_location is truthy"
     - splunk.deployment_server is not defined or not splunk.deployment_server
   vars:
     apps: "{{ installed_apps }}"
     dest: "{{ splunk.app_paths.shc }}"
 
 - include_tasks: ../../../roles/splunk_common/tasks/set_as_deployment_client.yml
-  when: splunk.deployment_server is defined and splunk.deployment_server
+  when: splunk.deployment_server is defined and splunk.deployment_server is truthy
 
 - include_tasks: push_apps_to_search_heads.yml
-  when: "'apps_location' in splunk and splunk.apps_location"
+  when: "'apps_location' in splunk and splunk.apps_location is truthy"
 
 - include_tasks: ../../../roles/splunk_common/tasks/extract_app.yml
-  when: "'app_paths_install' in splunk and 'shc' in splunk.app_paths_install and splunk.app_paths_install.shc"
+  when: "'app_paths_install' in splunk and 'shc' in splunk.app_paths_install and splunk.app_paths_install.shc is truthy"
   vars:
     app_filepath: "{{ item }}"
     extract_path: "{{ splunk.app_paths.shc }}"
   loop: "{{ splunk.app_paths_install.shc }}"
 
 - include_tasks: bundle_push_to_search_heads.yml
-  when: "'app_paths_install' in splunk and 'shc' in splunk.app_paths_install and splunk.app_paths_install.shc"
+  when: "'app_paths_install' in splunk and 'shc' in splunk.app_paths_install and splunk.app_paths_install.shc is truthy"
 
 - include_tasks: ../../../roles/splunk_common/tasks/disable_installed_apps.yml
-  when: "'apps_location' in splunk and splunk.apps_location"
+  when: "'apps_location' in splunk and splunk.apps_location is truthy"
 
 # Now install local apps in apps_location_local exists
 - include_tasks: ../../../roles/splunk_common/tasks/provision_apps.yml
-  when: "'apps_location_local' in splunk and splunk.apps_location_local"
+  when: "'apps_location_local' in splunk and splunk.apps_location_local is truthy"
   vars:
     app_list: "{{ splunk.apps_location_local }}"
 
 - include_tasks: ../../roles/splunk_common/tasks/provision_apps.yml
   when:
-    - "'app_paths_install' in splunk and 'default' in splunk.app_paths_install and splunk.app_paths_install.default"
+    - "'app_paths_install' in splunk and 'default' in splunk.app_paths_install and splunk.app_paths_install.default is truthy"
   vars:
     app_list: "{{ splunk.app_paths_install.default }}"
 

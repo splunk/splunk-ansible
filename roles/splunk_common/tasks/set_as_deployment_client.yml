@@ -36,5 +36,4 @@
   ignore_errors: yes
   no_log: "{{ hide_password }}"
   when:
-    - splunk.deployment_client is defined and splunk.deployment_client
-    - splunk.deployment_client.name is defined and splunk.deployment_client.name
+    - splunk.deployment_client is mapping and splunk.deployment_client.name is defined and splunk.deployment_client.name is truthy
